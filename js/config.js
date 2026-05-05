@@ -2,62 +2,74 @@
    CONFIG.JS — Configuration globale de l'application
    Contient : Supabase, données hôtels, formules, menu nourriture
    Ce fichier doit être chargé EN PREMIER avant tous les autres JS
+   (les autres fichiers utilisent ses constantes globales)
    ═══════════════════════════════════════════════════════════════ */
 
 // ─── SUPABASE ──────────────────────────────────────────────────
 // Vos clés Supabase (récupérées depuis app_config.dart)
+// SUPABASE_URL : URL de votre projet Supabase (visible dans le dashboard)
+// SUPABASE_ANON_KEY : clé publique anonyme (peut être exposée côté client)
+// ⚠️ La sécurité repose sur les politiques RLS configurées dans Supabase
 const SUPABASE_URL     = 'https://nvlsynwvvniizduizyjf.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_9V4GQKzU3T1VLuj7G5DY_g_DKwm8KUB';
 
 // ─── COULEURS (correspondant à AppColors dans Flutter) ─────────
 // Utilisées en JS pour colorer dynamiquement certains éléments
+// (ex: graphiques admin, status badges)
+// Les mêmes couleurs sont définies en CSS sous forme de variables --navy, --gold...
 const COLORS = {
-  navy:    '#0F1E3F',
-  blue:    '#213A56',
-  gold:    '#CDAA80',
-  bronze:  '#997953',
-  cream:   '#F5EFE6',
-  green:   '#4ADE80',
-  red:     '#EF4444',
+  navy:    '#0F1E3F',  // Bleu marine profond (texte, accents sombres)
+  blue:    '#213A56',  // Bleu secondaire
+  gold:    '#CDAA80',  // Doré (boutons CTA, accents luxe)
+  bronze:  '#997953',  // Bronze (variante du doré)
+  cream:   '#F5EFE6',  // Crème (fonds clairs)
+  green:   '#4ADE80',  // Vert (succès, statuts confirmés)
+  red:     '#EF4444',  // Rouge (erreurs, statuts annulés)
 };
 
 // ─── FORMULES ET PRIX (= AppConst.formulaPrices) ───────────────
 // Prix supplémentaire par nuit par personne selon la formule choisie
+// Ex: 2 personnes × 3 nuits × All Inclusive = 2 × 3 × 500 = 3000 DT en plus
 const FORMULA_PRICES = {
-  'All Inclusive':       500,
-  'All Inclusive Soft':  300,
-  'Half Board':          150,
-  'Bed & Breakfast':     0,
+  'All Inclusive':       500,  // Tout compris : repas + boissons + activités
+  'All Inclusive Soft':  300,  // Tout compris sans alcool
+  'Half Board':          150,  // Demi-pension : petit-déj + dîner
+  'Bed & Breakfast':     0,    // Petit-déj uniquement (inclus dans le tarif)
 };
 
-// Prix des services extras pour les chambres
+// Prix des services extras pour les chambres (par personne, pour tout le séjour)
 const EXTRA_PRICES = {
-  sport: 800,   // DT par personne
-  spa:   1200,  // DT par personne
+  sport: 800,   // DT par personne — accès aux installations sportives
+  spa:   1200,  // DT par personne — accès au spa & massages
 };
 
 // ─── MENU NOURRITURE (pour la commande en Smart Room) ──────────
+// Liste utilisée par renderFoodMenu() dans smartroom.js
+// Chaque item devient une ligne dans le menu de l'onglet Requests > Food
 const FOOD_MENU = [
-  { name: 'Club Sandwich',       price: 18 },
-  { name: 'Caesar Salad',        price: 15 },
-  { name: 'Grilled Salmon',      price: 35 },
-  { name: 'Burger & Fries',      price: 22 },
-  { name: 'Pasta Carbonara',     price: 20 },
-  { name: 'Fruit Platter',       price: 12 },
-  { name: 'Sparkling Water 1L',  price: 6  },
-  { name: 'Fresh Orange Juice',  price: 8  },
-  { name: 'Espresso',            price: 5  },
-  { name: 'Wine Bottle',         price: 45 },
+  { name: 'Club Sandwich',       price: 18 },  // Plat
+  { name: 'Caesar Salad',        price: 15 },  // Plat
+  { name: 'Grilled Salmon',      price: 35 },  // Plat principal
+  { name: 'Burger & Fries',      price: 22 },  // Plat
+  { name: 'Pasta Carbonara',     price: 20 },  // Plat
+  { name: 'Fruit Platter',       price: 12 },  // Dessert / sain
+  { name: 'Sparkling Water 1L',  price: 6  },  // Boisson
+  { name: 'Fresh Orange Juice',  price: 8  },  // Boisson
+  { name: 'Espresso',            price: 5  },  // Boisson chaude
+  { name: 'Wine Bottle',         price: 45 },  // Boisson alcoolisée
 ];
 
 // ─── DONNÉES DES HÔTELS ────────────────────────────────────────
 // Reproduit exactement le HotelProvider de Flutter avec les 3 hôtels
+// Ces données sont CODÉES EN DUR (pas dans Supabase) — c'est un catalogue statique
+// Pour ajouter un hôtel, il suffit d'ajouter un objet dans HOTELS
 
-// Icônes emoji pour les dégradés de fond (remplace les images d'assets)
+// Icônes emoji + couleurs pour les dégradés de fond
+// "from"/"to" = dégradé CSS, "emoji" = fallback sans image, "cover" = image de fond
 const HOTEL_COLORS = {
-  seaside:  { from: '#1a3a5c', to: '#2d6a9f', emoji: '🌊', cover: 'images/seaside_cover.jpg' },
-  evergreen:{ from: '#1a3a1a', to: '#2d6a2d', emoji: '🏔️', cover: 'images/evergreen_cover.jpg' },
-  sahara:   { from: '#5c3a0a', to: '#9f6a1a', emoji: '🌙', cover: 'images/sahara_cover.jpg' },
+  seaside:  { from: '#1a3a5c', to: '#2d6a9f', emoji: '🌊', cover: 'images/seaside_cover.jpg' },   // Bleu mer
+  evergreen:{ from: '#1a3a1a', to: '#2d6a2d', emoji: '🏔️', cover: 'images/evergreen_cover.jpg' },  // Vert forêt
+  sahara:   { from: '#5c3a0a', to: '#9f6a1a', emoji: '🌙', cover: 'images/sahara_cover.jpg' },    // Sable / désert
 };
 
 const HOTELS = [
@@ -121,13 +133,14 @@ const HOTELS = [
 
 // ─── ICÔNES DE CATÉGORIES ──────────────────────────────────────
 // Identique à categoryIcon dans models.dart
+// Utilisées pour afficher l'icône à côté de chaque service (page hôtel)
 const CATEGORY_ICONS = {
-  room:          '🛏️',
-  pool:          '🏊',
-  dining:        '🍽️',
-  sport:         '🎾',
-  spa:           '💆',
-  entertainment: '🎉',
+  room:          '🛏️',  // Chambre
+  pool:          '🏊',  // Piscine
+  dining:        '🍽️',  // Restaurant / buffet
+  sport:         '🎾',  // Sport (tennis, basket, yoga)
+  spa:           '💆',  // Spa / wellness
+  entertainment: '🎉',  // Soirées / événements
 };
 
 // ─── UTILITAIRES DE FORMATAGE ──────────────────────────────────
@@ -135,8 +148,11 @@ const CATEGORY_ICONS = {
 /**
  * Formate un nombre avec des séparateurs de milliers
  * Exemple : formatNum(4500) → "4,500"
+ * Utilisé pour afficher les prix de manière lisible
  */
 function formatNum(n) {
+  // Number(n || 0) : convertit en nombre, défaut 0 si null/undefined
+  // .toLocaleString('en-US') : applique les séparateurs (virgules pour US)
   return Number(n || 0).toLocaleString('en-US');
 }
 
@@ -144,21 +160,30 @@ function formatNum(n) {
  * Calcule le total d'une réservation de chambre
  * Même logique que PriceCalc.roomTotal() dans Flutter
  *
+ * Formule :
+ *   total = (prix/nuit × nuits)
+ *         + (formule × nuits × personnes)
+ *         + (sport ? 800 × personnes : 0)
+ *         + (spa   ? 1200 × personnes : 0)
+ *
  * @param {number} perNight  - Prix par nuit de la chambre
  * @param {number} nights    - Nombre de nuits
  * @param {number} adults    - Nombre d'adultes
- * @param {number} children  - Nombre d'enfants
+ * @param {number} children  - Nombre d'enfants (compte comme adulte ici)
  * @param {string} formula   - Formule choisie (ex: "All Inclusive")
  * @param {boolean} sport    - Sport package activé
  * @param {boolean} spa      - Spa package activé
  * @returns {number}         - Prix total en DT
  */
 function calcRoomTotal({ perNight, nights, adults, children, formula, sport, spa }) {
-  const persons = adults + children;
+  const persons = adults + children;                // Total occupants
+  // [formula] : accès dynamique à la propriété (ex: FORMULA_PRICES['Half Board'])
+  // || 0 : si la formule n'existe pas, on utilise 0 par défaut
   const formulaPrice = FORMULA_PRICES[formula] || 0;
   return (
-    nights * perNight +
-    nights * persons * formulaPrice +
+    nights * perNight +                             // Coût de base de la chambre
+    nights * persons * formulaPrice +               // Supplément formule
+    // Opérateur ternaire : si sport activé alors prix×personnes, sinon 0
     (sport ? persons * EXTRA_PRICES.sport : 0) +
     (spa   ? persons * EXTRA_PRICES.spa   : 0)
   );
@@ -166,9 +191,16 @@ function calcRoomTotal({ perNight, nights, adults, children, formula, sport, spa
 
 /**
  * Retourne un label de statut coloré en HTML
+ * Utilisé dans les listes admin pour afficher le statut visuel
+ * Exemple : statusBadge("in_progress") → <span class="...">IN PROGRESS</span>
+ *
  * @param {string} status - "confirmed" | "active" | "completed" | "cancelled" | "pending" | "in_progress"
  */
 function statusBadge(status) {
+  // Si status absent → "pending" par défaut
   const s = status || 'pending';
+  // Template literal : génère le HTML avec la classe CSS appropriée
+  // .replace('_', ' ') : "in_progress" → "in progress"
+  // .toUpperCase() : tout en majuscules pour le badge
   return `<span class="status-badge status-${s}">${s.replace('_', ' ').toUpperCase()}</span>`;
 }
